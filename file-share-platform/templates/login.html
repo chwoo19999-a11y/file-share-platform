@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - File Share Platform</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">📁</div>
+                <h1 class="auth-title">File Share Platform</h1>
+                <p class="auth-subtitle">로그인하여 파일을 관리하세요</p>
+            </div>
+
+            <div id="alert-container"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="email">이메일</label>
+                    <input
+                        type="email"
+                        id="email"
+                        class="form-input"
+                        placeholder="your@email.com"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">비밀번호</label>
+                    <input
+                        type="password"
+                        id="password"
+                        class="form-input"
+                        placeholder="••••••••"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+                    로그인
+                </button>
+
+                <div style="text-align: center; color: var(--text-secondary); font-size: 0.875rem;">
+                    계정이 없으신가요? <a href="/register" style="color: var(--primary-color);">회원가입</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        // Check if already logged in
+        if (TokenManager.isLoggedIn()) {
+            window.location.href = '/';
+        }
+
+        const form = document.getElementById('loginForm');
+        const alertContainer = document.getElementById('alert-container');
+
+        function showAlert(message, type) {
+            alertContainer.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const submitBtn = form.querySelector('button[type="submit"]');
+
+            try {
+                UI.showLoading(submitBtn);
+
+                const data = await api.login(email, password);
+
+                TokenManager.setToken(data.access_token);
+                TokenManager.setRefreshToken(data.refresh_token);
+
+                showAlert('로그인 성공! 리다이렉트 중...', 'success');
+
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 1000);
+
+            } catch (error) {
+                showAlert(error.message || '로그인에 실패했습니다', 'danger');
+                UI.hideLoading(submitBtn);
+            }
+        });
+    </script>
+</body>
+</html>

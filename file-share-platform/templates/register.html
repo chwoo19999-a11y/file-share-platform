@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - File Share Platform</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">📁</div>
+                <h1 class="auth-title">File Share Platform</h1>
+                <p class="auth-subtitle">새 계정을 만드세요</p>
+            </div>
+
+            <div id="alert-container"></div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label" for="email">이메일</label>
+                    <input
+                        type="email"
+                        id="email"
+                        class="form-input"
+                        placeholder="your@email.com"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="username">사용자명</label>
+                    <input
+                        type="text"
+                        id="username"
+                        class="form-input"
+                        placeholder="username"
+                        required
+                        minlength="3"
+                        maxlength="50"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">비밀번호</label>
+                    <input
+                        type="password"
+                        id="password"
+                        class="form-input"
+                        placeholder="••••••••"
+                        required
+                        minlength="8"
+                    >
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">
+                        최소 8자 이상
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">비밀번호 확인</label>
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        class="form-input"
+                        placeholder="••••••••"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+                    회원가입
+                </button>
+
+                <div style="text-align: center; color: var(--text-secondary); font-size: 0.875rem;">
+                    이미 계정이 있으신가요? <a href="/login" style="color: var(--primary-color);">로그인</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        // Check if already logged in
+        if (TokenManager.isLoggedIn()) {
+            window.location.href = '/';
+        }
+
+        const form = document.getElementById('registerForm');
+        const alertContainer = document.getElementById('alert-container');
+
+        function showAlert(message, type) {
+            alertContainer.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const submitBtn = form.querySelector('button[type="submit"]');
+
+            if (password !== confirmPassword) {
+                showAlert('비밀번호가 일치하지 않습니다', 'danger');
+                return;
+            }
+
+            try {
+                UI.showLoading(submitBtn);
+
+                await api.register(email, username, password);
+
+                showAlert('회원가입 성공! 로그인 페이지로 이동합니다...', 'success');
+
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 2000);
+
+            } catch (error) {
+                showAlert(error.message || '회원가입에 실패했습니다', 'danger');
+                UI.hideLoading(submitBtn);
+            }
+        });
+    </script>
+</body>
+</html>
